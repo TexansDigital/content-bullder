@@ -353,3 +353,30 @@ profile learned nothing from 712 views, and three of the four fans who opened My
 saw an empty page. `pocketItems` now also reads the headline and dek for whole dictionary names
 (the aliases the Worker already holds for Shorts), never a surname alone. Excluded names still
 drop the card before it exists. Tests in verify-pocket.mjs.
+
+## 30 Nov 2026: the one-tap earns no tap; the lead-card read needs its own population
+
+The mine_tap experiment (23 to 30 Nov, arms control / tap) stopped by its rule at seven days.
+Opens held (47 of 1,955 named sessions, 2.4%; the bar was 2%), and 35 of those visitors saw the
+"Sound like you?" block with names on it, but none tapped "That's me", kept or corrected. Openers
+again watched far more than the arm's other fans (6.60 clips against 3.97), and depth by arm sat
+inside the stop rule (tap 3.97 at 48.6% against control 3.77 at 46.2%). Across both versions of
+the page (16 to 30 Nov): 126 fans opened it, 148 views, 5 keeps, 0 taps, 0 corrections. With the
+player chip (21,504 shown, 5 saves) and the game chip (372 shown, 1 call) this is the same finding
+three times: fans in this feed do not tap a secondary control, and the only form that converted
+(the full-screen pick'em card, 1.9%) walled the feed. The page stays built behind `mine_link`;
+it needs a different door (a site-wide link) or a different moment, not another button.
+
+lead_site is extended to 7 Dec rather than decided. The arms differed at card 1 on three days
+(23 Nov in part, 28 Nov all day, 29 Nov until the game), and on each the site arm watched more
+where the knob acted (+0.14, +0.72 and +0.23 clips against the Short-led control sessions, with
+completion never below control), but pooled over the sessions where card 1 actually differed the
+lift is about 0.4 clips, under the half-card bar, and the arm-level read over the three days is
++0.02 because most of 29 Nov was a day the shared order already led with a site video. The
+decision metric from here is the exposed population: control sessions that opened on a Short
+against the site arm on the same days, ship at +0.5 clips over at least three such days with
+completion not below control.
+
+The ravens-week boost offer ended at 05:59 UTC and steelers-week (keywords steelers, pittsburgh,
+sunday night; 30 Nov 06:00 to 7 Dec 05:59 UTC) took its place from texans_games; the Steelers game
+is away on Sunday night 6 Dec.
