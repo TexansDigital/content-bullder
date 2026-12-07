@@ -380,3 +380,24 @@ completion not below control.
 The ravens-week boost offer ended at 05:59 UTC and steelers-week (keywords steelers, pittsburgh,
 sunday night; 30 Nov 06:00 to 7 Dec 05:59 UTC) took its place from texans_games; the Steelers game
 is away on Sunday night 6 Dec.
+
+## 7 Dec 2026: the site video leads by default
+
+The lead_site experiment (23 Nov to 7 Dec) was decided on the population it could change: the
+days when the shared order opened on a Short. On those four read days (28 Nov, 29 Nov, 3 Dec and
+6 Dec) fans who met the Short at card 1 watched 3.56 clips a session at 33.4% completion and
+54.8% reached card 2; fans the knob gave a site video watched 4.89 clips at 50.7% completion and
+72.0% reached card 2. The lift was +1.04, +0.78, +0.85 and +1.52 clips by day, with completion
+higher every day. The rule was +0.5 clips over at least three read days with completion not
+below, so the default flipped to 1 in src/rank.js and the page's KNOB_DEFAULTS. On the days the
+shared order already opened on a site video the arms shared card 1 and differed by the day's
+noise (+0.59, -1.16, -2.32 clips), which is why the decision used the exposed population and not
+every session.
+
+What it teaches about fans: a fan who arrives at a Short from the site, in a browser that opened
+from texanstv, is a site fan first, and the first card should look like the place they came from.
+
+Also this week: the Steelers game ended 10-13 and the pick'em tally paid out nothing live; the
+commanders-week offer runs 7 Dec 06:00 to 14 Dec 05:59 UTC for the game in Washington. site_rank
+stays running (92 site-ranked sessions at 38.0% completion against 454 control readers at 51.2%);
+it reaches its 100-session decision point around 9 Dec. mine_tap stopped 30 Nov.
