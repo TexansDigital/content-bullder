@@ -494,6 +494,21 @@ t('an unknown format filter is ignored', badFormats.clips.length === withSite.cl
   await a.fetch(req('/api/events', { method: 'POST', body: JSON.stringify({ events: likes }) }), ENV, ctx);
   await Promise.all(waits.splice(0));
   t('twelve likes over half a minute are a person', posted.length === 12 && posted.every((r) => !('automated' in r.params)));
+  posted.length = 0;
+  const spray = Array.from({ length: 29 }, (_, i) => ({ event: 'card_like', params: { card_id: `pk-card${i}`, pocket_id: 'sess_1792089626000_sprayer' }, at: new Date(t0 + i * 500).toISOString() }));
+  await a.fetch(req('/api/events', { method: 'POST', body: JSON.stringify({ events: spray }) }), ENV, ctx);
+  await Promise.all(waits.splice(0));
+  t('twenty-nine likes half a second apart on different cards are a script (8 Dec)', posted.length === 29 && posted.every((r) => r.params.automated === true));
+  posted.length = 0;
+  const opens = Array.from({ length: 12 }, (_, i) => ({ event: 'card_source_open', params: { card_id: `pk-card${i}`, pocket_id: 'sess_1792089626000_opener' }, at: new Date(t0 + i * 500).toISOString() }));
+  await a.fetch(req('/api/events', { method: 'POST', body: JSON.stringify({ events: opens }) }), ENV, ctx);
+  await Promise.all(waits.splice(0));
+  t('twelve source opens half a second apart are a script too', posted.length === 12 && posted.every((r) => r.params.automated === true));
+  posted.length = 0;
+  const keen = Array.from({ length: 12 }, (_, i) => ({ event: 'card_like', params: { card_id: `pk-card${i}`, pocket_id: 'sess_1792089626000_keen' }, at: new Date(t0 + i * 1500).toISOString() }));
+  await a.fetch(req('/api/events', { method: 'POST', body: JSON.stringify({ events: keen }) }), ENV, ctx);
+  await Promise.all(waits.splice(0));
+  t('twelve likes a second and a half apart are a keen person, not marked', posted.length === 12 && posted.every((r) => !('automated' in r.params)));
 }
 
 console.log('PASS ' + ok.length); ok.forEach((x) => console.log('  + ' + x));

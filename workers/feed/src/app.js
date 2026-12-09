@@ -38,10 +38,13 @@ const EVENT_NAME = /^[a-z][a-z0-9_]{0,39}$/;
 const MAX_EVENTS = 50;
 /** This many rail tiles opened inside one second is not a person. */
 const AUTOMATED_OPENS = 10;
-// A person taps one thing at a time. Ten of the same tap inside three seconds is a script
-// (4 Nov 2026: one session sent 106 shares and 18 likes in half a minute).
-const AUTOMATED_TAPS = new Set(['rail_open', 'card_like', 'card_share', 'card_play', 'card_action']);
-const AUTOMATED_WINDOW_MS = 3000;
+// A person taps one thing at a time. Ten of the same tap inside ten seconds is a script
+// (4 Nov 2026: one session sent 106 shares and 18 likes in half a minute; 8 Dec 2026: two
+// sessions liked 29 and 11 different cards half a second apart, with a source open and a
+// sound toggle on each and one card viewed, and the old three-second window let them through).
+// A fan who likes a card every two or three seconds while scrolling stays a person.
+const AUTOMATED_TAPS = new Set(['rail_open', 'card_like', 'card_share', 'card_play', 'card_action', 'card_source_open']);
+const AUTOMATED_WINDOW_MS = 10000;
 const MAX_EVENT_BODY = 64 * 1024;
 const MAX_PARAMS_JSON = 4096;
 /** How long an /api/feed answer may be reused before Supabase is asked again. */
