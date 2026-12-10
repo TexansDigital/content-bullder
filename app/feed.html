@@ -615,8 +615,39 @@ let outboxTimer = null;
 const eventsUrl = () => (typeof DATA?.analytics?.events === 'string' && DATA.analytics.events.startsWith('/'))
   ? DATA.analytics.events : null;
 
+/* A person taps one thing at a time. A crawler or an accessibility checker clicks every
+ * button on a card (like, source, sound, play) and moves on in half a second. The outbox
+ * flushes every 20 events, so a batch rarely holds ten of the same tap and the server's
+ * burst rule never sees the spray (18 such sessions between 1 and 10 Dec 2026, about two a
+ * day, each reading as 11 to 33 likes from one fan who viewed one card). This page sees the
+ * whole session, so from the tenth tap of one kind inside ten seconds every event it sends
+ * says automated, the rows already waiting in the outbox included; the reviews leave them
+ * out like qa traffic. A fan who likes a card every second and a half is never marked. */
+const TAP_EVENTS = new Set(['card_like', 'card_share', 'card_play', 'card_action', 'card_source_open', 'rail_open']);
+const TAP_BURST = 10, TAP_WINDOW_MS = 10000;
+const tapTimes = {};
+let automatedSession = false;
+function markAutomated() {
+  if (automatedSession) return;
+  automatedSession = true;
+  for (const row of outbox) row.params = { ...row.params, automated: true };
+}
+function noteTap(event) {
+  if (automatedSession || !TAP_EVENTS.has(event)) return;
+  const now = Date.now();
+  const times = (tapTimes[event] ||= []);
+  times.push(now);
+  if (times.length > TAP_BURST) times.shift();
+  if (times.length === TAP_BURST && now - times[0] <= TAP_WINDOW_MS) markAutomated();
+}
+/* The surer sign: the slides more than one away from the screen are inert, so a person
+ * cannot tap them at all. A tap that arrives from one is a script clicking every button. */
+const tapFrom = (slide) => { if (slide?.hasAttribute('inert')) markAutomated(); };
+
 function keep(event, payload) {
   if (event === 'hello') return;
+  noteTap(event);
+  if (automatedSession) payload = { ...payload, automated: true };
   outbox.push({ event, params: payload, at: new Date().toISOString() });
   if (outbox.length >= 20) return postOutbox();
   if (!outboxTimer) outboxTimer = setTimeout(postOutbox, 2000);
@@ -1683,6 +1714,7 @@ function render() {
     const card = rows[at];
     if (card?.system) { wireSystem(s, card, at); return; }
     s.querySelector('.like').onclick = (e) => {
+      tapFrom(s);
       const b = e.currentTarget, on = b.getAttribute('aria-pressed') !== 'true';
       b.setAttribute('aria-pressed', on); liked[id] = on; likes.write(liked);
       track(on ? 'card_like' : 'card_unlike', cardParams(card, at));
@@ -1690,14 +1722,15 @@ function render() {
     };
     const snd = s.querySelector('.sound');
     if (snd) snd.onclick = () => {
+      tapFrom(s);
       soundOn = !soundOn; applySound();
       track('sound_toggle', { ...cardParams(card, at), sound_on: soundOn });
     };
     const play = s.querySelector('.play');
     if (play) {
-      play.onclick = () => openPlayer(s, card, at);
+      play.onclick = () => { tapFrom(s); openPlayer(s, card, at); };
       const ex = s.querySelector('.expand');
-      if (ex) ex.onclick = () => openPlayer(s, card, at);
+      if (ex) ex.onclick = () => { tapFrom(s); openPlayer(s, card, at); };
       // The whole poster is the target too; the button is the affordance.
       const img = s.querySelector(':scope > img');
       if (img) { img.dataset.play = '1'; img.onclick = () => openPlayer(s, card, at); }
@@ -1707,8 +1740,9 @@ function render() {
     s.querySelectorAll('.ovl a').forEach((a) => a.addEventListener('click', () =>
       track('overlay_link', { ...cardParams(card, at), link_text: a.textContent.slice(0, 60) })));
     s.querySelector('.rail a')?.addEventListener('click', () =>
-      track('card_source_open', cardParams(card, at)));
+      { tapFrom(s); track('card_source_open', cardParams(card, at)); });
     s.querySelector('.share').onclick = async () => {
+      tapFrom(s);
       const c = rows.find((x) => x.id === id);
       const url = c.action?.url || Object.values(c.links || {})[0] || location.href;
       const say = (m) => {
