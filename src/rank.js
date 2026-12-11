@@ -407,7 +407,9 @@ export const KNOB_DEFAULTS = {
    *  to 6.5 cards a session and 39% to 51% completion; when a Short took card 1 on 22 Nov the day
    *  ran 2.9 cards at 24%. Shipped 7 Dec 2026 after the lead_site experiment (23 Nov to 7 Dec):
    *  on the four days the shared order opened on a Short, fans who met the Short at card 1 watched
-   *  3.56 clips at 33% completion and fans the knob gave a site video watched 4.89 at 51%. 0 off. */
+   *  3.56 clips at 33% completion and fans the knob gave a site video watched 4.89 at 51%. 0 off.
+   *  Since 11 Dec the value is a count: 2 moves the first two site videos to the front, so the
+   *  Short the lead displaced no longer sits at card 2 (the lead2 test). */
   lead_site: 1,
   /** 1 keeps the pick chip on its card until the fan swipes instead of fading it after seven
    *  seconds. 0 off. */

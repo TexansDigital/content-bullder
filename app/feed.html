@@ -1193,11 +1193,21 @@ function leadTagged(rows) {
 }
 
 /** lead_site: the first site video (source pocket, format video) among the opening 24 cards leads; a site video at card 1 held fans for six days where a Short did not. */
+/* lead_site N moves the first N site videos among the opening 24 cards to the front, in their
+ * own order; stories and podcasts never lead and nothing else moves. 1 shipped 7 Dec 2026. 2 is
+ * the lead2 test (11 Dec): with one site video at card 1 the Short it displaced sat at card 2
+ * and 79% of fans left on it (10 Dec: 101 exits of 128 views at 18% completion), while a site
+ * video at card 2 completed 60%. */
 function leadSite(rows) {
-  if (!Number(knobs.lead_site)) return rows;
-  const i = rows.findIndex((r, n) => n < 24 && r.source === 'pocket' && (r.format || 'video') === 'video');
-  if (i <= 0) return rows;
-  const out = [...rows]; out.unshift(...out.splice(i, 1)); return out;
+  const n = Math.max(0, Math.floor(Number(knobs.lead_site) || 0));
+  if (!n) return rows;
+  const out = [...rows]; const lead = [];
+  for (let k = 0; k < n; k++) {
+    const i = out.findIndex((r, j) => j < 24 && r.source === 'pocket' && (r.format || 'video') === 'video');
+    if (i < 0) break;
+    lead.push(...out.splice(i, 1));
+  }
+  return [...lead, ...out];
 }
 
 function withSystemCards(base) {

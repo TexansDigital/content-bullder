@@ -16,19 +16,21 @@ const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR
 async function seed(B) {
   const j = async (p, o) => (await fetch(B + p, { headers: { 'content-type': 'application/json' }, ...o })).json();
   await j('/api/items', { method: 'DELETE', body: JSON.stringify({ ids: (await j('/api/items')).items.map((i) => i.id) }) });
-  await j('/api/pull', { method: 'POST', body: JSON.stringify({ adapter: 'manual', config: { urls: [1, 2, 3, 4].map((n) => `https://a.example/${n}.jpg`).join('\n'), collection: 'players' } }) });
+  await j('/api/pull', { method: 'POST', body: JSON.stringify({ adapter: 'manual', config: { urls: [1, 2, 3, 4, 5].map((n) => `https://a.example/${n}.jpg`).join('\n'), collection: 'players' } }) });
   const items = (await j('/api/items')).items;
   const tail = [
     { headline: 'Dre put the league on notice', source: 'catalogue', entities: { players: [] }, contentType: 'game_action', publishedAt: '2026-10-30T00:00:00Z' },
     { headline: 'How to watch the Ravens', source: 'pocket', format: 'read', entities: { players: [] }, contentType: 'opponent_week', publishedAt: '2026-10-29T00:00:00Z' },
     { headline: 'Montgomery best plays', source: 'pocket', format: 'video', entities: { players: [] }, contentType: 'game_action', publishedAt: '2026-10-28T00:00:00Z' },
     { headline: 'Stroud dime', source: 'catalogue', entities: { players: ['c-j-stroud'] }, contentType: 'game_action', publishedAt: '2026-10-27T00:00:00Z' },
+    { headline: 'Stroud presser', source: 'pocket', format: 'video', entities: { players: ['c-j-stroud'] }, contentType: 'coaches', publishedAt: '2026-10-26T00:00:00Z' },
   ];
   for (let i = 0; i < items.length; i++) await j('/api/items', { method: 'PATCH', body: JSON.stringify({ id: items[i].id, changes: { ...tail[i], status: 'published', sortIndex: 1_000_000 } }) });
   const after = (await j('/api/items')).items;
   return after.map((i) => `${i.source}/${i.format || 'video'}`);
 }
-const seededOn = await seed(ON); await seed(OFF);
+const TWO = process.env.TWO_BASE || 'http://localhost:4402';
+const seededOn = await seed(ON); await seed(OFF); await seed(TWO);
 t(`the studio keeps the source and format on a patch (${seededOn.join(' ')})`, seededOn.includes('pocket/video') && seededOn.includes('pocket/read'));
 
 async function firstThree(B) {
@@ -38,7 +40,7 @@ async function firstThree(B) {
   await pg.route(/a\.example\//, (r) => r.fulfill({ status: 200, contentType: 'image/png', body: PNG }));
   await pg.goto(`${B}/feed?pid=sess_${Date.now()}_leadsite&qa=1`, { waitUntil: 'networkidle' });
   await pg.waitForTimeout(1500);
-  const heads = await pg.evaluate(() => [...document.querySelectorAll('#feed .slide')].slice(0, 4).map((s) => (s.querySelector('h2, .headline, .h') || s).textContent.trim().slice(0, 24)));
+  const heads = await pg.evaluate(() => [...document.querySelectorAll('#feed .slide')].slice(0, 5).map((s) => (s.querySelector('h2, .headline, .h') || s).textContent.trim().slice(0, 24)));
   await ctx.close();
   return { heads, errs };
 }
@@ -49,6 +51,10 @@ t('the site story stays where it was, after the Short', on.heads.findIndex((h) =
 t('no page errors', on.errs.length === 0);
 const off = await firstThree(OFF);
 t(`with the knob off the shared order stands (${off.heads.join(' | ')})`, /Dre put the league/.test(off.heads[0]));
+const two = await firstThree(TWO);
+t(`with lead_site 2 the first two site videos lead in their own order (${two.heads.join(' | ')})`, /Montgomery best plays/.test(two.heads[0]) && /Stroud presser/.test(two.heads[1]));
+t('and the Short that opened the shared order follows at card 3', /Dre put the league/.test(two.heads[2]));
+t('the story still never leads', !/How to watch/.test(two.heads[0]) && !/How to watch/.test(two.heads[1]));
 await b.close();
 console.log('PASS ' + ok.length); ok.forEach((x) => console.log('  + ' + x));
 if (bad.length) { console.log('FAIL ' + bad.length); bad.forEach((x) => console.log('  - ' + x)); process.exit(1); }
