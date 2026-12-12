@@ -401,3 +401,32 @@ Also this week: the Steelers game ended 10-13 and the pick'em tally paid out not
 commanders-week offer runs 7 Dec 06:00 to 14 Dec 05:59 UTC for the game in Washington. site_rank
 stays running (92 site-ranked sessions at 38.0% completion against 454 control readers at 51.2%);
 it reaches its 100-session decision point around 9 Dec. mine_tap stopped 30 Nov.
+
+## 12 Dec 2026: the site read does not hold a fan, two site videos lead, a finished card never leads a return
+
+site_rank stopped by its rule at 100 site-ranked sessions: fans whose feed opened on the players
+they had read about on houstontexans.com watched 4.68 clips at 37.2% completion against 5.34 at
+50.9% for control-arm readers on the shared order, 27% below, and the gap was 19% to 27% on every
+daily read from 1 Dec. They reached card 2 slightly more often (71.0% against 68.2%) and finished
+less of what they saw. The profile rollup had been frozen since 25 Nov, so most of those loads used
+the live fallback over seven days of page views; that may be part of it, but the daily read never
+moved toward the bar. What a fan reads on the site is a weak order signal next to what they watch
+in the feed. It comes back when the rollup runs again and with a per-player completion signal.
+
+lead2 started 11 Dec. With one site video at card 1 the Short it displaced sat at card 2 and on
+10 Dec 79% of fans left on it (101 exits of 128 views, 18.0% completion) while a site video at
+card 2 completed 59.5%. lead_site is now a count; the two arm moves the first two site videos to
+the front. Its first day was not a read day: the shared order already opened on two site videos,
+so both arms showed a site card at 2 (control 45 of 48, two 46 of 47) and the arm-level gap that
+day (control 3.99 clips at 63.8%, two 2.83 at 39.9%) is the noise floor under the same cards, the
+same lesson lead_site taught on 5 Dec. The decision reads only sessions where the arms differed at
+card 2.
+
+The eighth real save, 12 Dec 02:24 UTC, and the smallest fix it asked for: a new fan on the roster
+page completed Will Anderson Jr.'s media availability and the Commanders preview, watched the
+Short "Liza walked in like I'm home" to the end with the sound on, and tapped "More fun" from the
+chip after it at card 4. Two minutes later they came back, the personal order opened on the very
+Short they had just finished, and they left on it. fresh_lead (default 1) keeps the cards a fan
+finished in the last day in the page (txfeed.done) and moves them out of the opening window, so a
+return the same day opens on something new. The chip is still the rung that pays least: 32,884
+exposures for six saves, against one like-to-pick and one week-card save.

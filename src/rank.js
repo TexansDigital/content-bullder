@@ -411,6 +411,11 @@ export const KNOB_DEFAULTS = {
    *  Since 11 Dec the value is a count: 2 moves the first two site videos to the front, so the
    *  Short the lead displaced no longer sits at card 2 (the lead2 test). */
   lead_site: 1,
+  /** 1 moves the cards the fan finished in the last day (the page keeps them in txfeed.done) out of
+   *  the opening 24, so a return the same day opens on something new. 12 Dec 2026: a fan who had
+   *  just saved "more fun" came back two minutes later to a personal order that opened on the Short
+   *  they had watched to the end, and left on it. 0 off. */
+  fresh_lead: 1,
   /** 1 keeps the pick chip on its card until the fan swipes instead of fading it after seven
    *  seconds. 0 off. */
   chip_hold: 0,

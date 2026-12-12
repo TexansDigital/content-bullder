@@ -419,7 +419,7 @@ function visitParams() {
  * The dials an experiment may turn, with their defaults. /api/feed hands back the values for
  * this visitor's arms; anything it names that is not here is ignored. */
 const KNOB_DEFAULTS = { picker_position: 2, picker_reoffer_days: 7, reason_pills: 'explicit', sound_hint: false, capture_card: null,
-  offer_position: 2, expiry_position: 1, week_position: 4, ask_position: 7, lead_tagged: 0, lead_site: 1, chip_hold: 0, chip_copy: 'more', site_rank: 0, pickem_position: -1, mine_link: 0, mine_tap: 0, pick_chip_game: 0 };
+  offer_position: 2, expiry_position: 1, week_position: 4, ask_position: 7, lead_tagged: 0, lead_site: 1, fresh_lead: 1, chip_hold: 0, chip_copy: 'more', site_rank: 0, pickem_position: -1, mine_link: 0, mine_tap: 0, pick_chip_game: 0 };
 /** One follow-up question per load, so a fan is never asked twice in one sitting. */
 let askedThisLoad = false;
 /** Fewer views than this in a week and there is no "your week" to show. Mirrors WEEK_MIN_VIEWS in src/rank.js. */
@@ -442,6 +442,22 @@ const seenKey = 'txfeed.seen';
 const seenAll = () => { try { return JSON.parse(localStorage.getItem(seenKey) || '{}') || {}; } catch { return {}; } };
 const seen = (kind, key, withinMs = Infinity) => { const t = Number(seenAll()[`${kind}:${key}`] || 0); return t > 0 && Date.now() - t < withinMs; };
 const markSeen = (kind, key) => { try { const all = seenAll(); all[`${kind}:${key}`] = Date.now(); localStorage.setItem(seenKey, JSON.stringify(all)); } catch {} };
+/* Cards the fan finished, kept a day. A fan who saved a lane on 12 Dec 2026 came back two
+ * minutes later and the personal order opened on the Short they had just watched to the end;
+ * they left on it. fresh_lead demotes the cards finished in the last day out of the opening
+ * window, so a return the same day opens on something new. */
+const doneKey = 'txfeed.done';
+const DONE_MS = 86400e3;
+const doneAll = () => { try { return JSON.parse(localStorage.getItem(doneKey) || '{}') || {}; } catch { return {}; } };
+const markDone = (id) => { try { const all = doneAll(); const now = Date.now(); for (const k of Object.keys(all)) if (now - Number(all[k]) > DONE_MS) delete all[k]; all[id] = now; localStorage.setItem(doneKey, JSON.stringify(all)); } catch {} };
+function freshLead(rows) {
+  if (!Number(knobs.fresh_lead)) return rows;
+  const all = doneAll(); const now = Date.now();
+  const done = (r) => !r.system && now - Number(all[r.id] || 0) < DONE_MS;
+  const head = rows.slice(0, 24), tail = rows.slice(24);
+  if (!head.some(done)) return rows;
+  return [...head.filter((r) => !done(r)), ...head.filter(done), ...tail];
+}
 const weekStamp = () => Math.floor(Date.now() / (7 * 86400e3));
 const skippedRecently = () => {
   try {
@@ -783,6 +799,7 @@ function cardClosed(slide, c, i, complete) {
   if (dwell < VIEW_AFTER_MS) return;
   track(complete ? 'card_complete' : 'card_exit',
     { ...cardParams(c, i), card_dwell_ms: dwell });
+  if (complete && !c.system) markDone(c.id);
   // Looked at the picker and swiped past: that is a no, and it is not asked again today.
   if (c.id === 'sys-picker' && !DATA.prefs) {
     try { localStorage.setItem(swipedKey, String(Date.now())); } catch {}
@@ -1211,7 +1228,7 @@ function leadSite(rows) {
 }
 
 function withSystemCards(base) {
-  const rows = leadSite(leadTagged([...base]));
+  const rows = leadSite(leadTagged(freshLead([...base])));
   if (!rows.length || active !== 'all') return rows;
   const pos = (n, len) => Math.max(0, Math.min(Number.isFinite(Number(n)) ? Number(n) : len, len));
   // Nothing to pick means nothing to offer: a feed with no tagged players gets no picker.
