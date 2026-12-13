@@ -416,6 +416,11 @@ export const KNOB_DEFAULTS = {
    *  just saved "more fun" came back two minutes later to a personal order that opened on the Short
    *  they had watched to the end, and left on it. 0 off. */
   fresh_lead: 1,
+  /** How many cards the story clock may advance in a row with no touch, key or wheel from the fan
+   *  before the card waits for them. 12 Dec 2026: a tab left open with the YouTube player blocked
+   *  ran the hold through all 420 served cards in two and a half hours, every one "completed", one
+   *  fan counted as 420 views and 419 completions. A video played to its end does not count. 0 off. */
+  idle_cap: 6,
   /** 1 keeps the pick chip on its card until the fan swipes instead of fading it after seven
    *  seconds. 0 off. */
   chip_hold: 0,

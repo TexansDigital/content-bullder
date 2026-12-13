@@ -430,3 +430,32 @@ Short they had just finished, and they left on it. fresh_lead (default 1) keeps 
 finished in the last day in the page (txfeed.done) and moves them out of the opening window, so a
 return the same day opens on something new. The chip is still the rung that pays least: 32,884
 exposures for six saves, against one like-to-pick and one week-card save.
+
+## 13 Dec 2026: the clock carries a fan only so far
+
+The 12 Dec roster day read 5.02 clips a session at 53.4% until two sessions were looked at. One
+fan's tab, left open with the YouTube player blocked, ran the story hold through all 420 served
+cards in two and a half hours, every one "completed" (419 completions, one play), so a single
+fan counted as 420 views. Another session viewed 243 cards in 53 seconds, four and a half a
+second, and was marked automated by the review. Without the two the day read 2.68 clips at 44.4%.
+
+Two page fixes, no change to what a fan sees until they stop touching the feed:
+
+- **idle_cap** (default 6, 0 off): how many cards the story clock may advance in a row with no
+  touch, key or wheel from the fan. At the cap the card waits, the page says so once
+  (`idle_stop`, with the card and `idle_n`), and the first touch starts the clock again. A video
+  that plays to its end is the fan's own doing and does not count toward the cap.
+- A hidden tab holds its clock. The hold is not armed while `document.visibilityState` is hidden
+  and a running hold is cleared when the tab goes hidden; it starts again, from the top, when the
+  tab is back.
+
+test/verify-idle.mjs (11 checks; IDLE_BASE 4407 pinned to idle_cap 2, IDLE_OFF_BASE 4408 pinned to
+idle_cap 0) drives the cap, the stop event, the resume on a tap, the hidden hold and the knob off.
+The review reads depth with sessions over 200 card views listed separately until the fix has run
+a day.
+
+The first lead2 read day (12 Dec): the shared order opened site video, Short, Short, so the arms
+differed at card 2. Among the 47 fans an arm who reached card 2 and met the card the knob chose,
+control (a Short at 2) saw 63.8% leave at card 2 and 36.2% reach card 3, with the card completed
+by 27.7%; two (a site video at 2) saw 23.4% leave, 76.6% reach card 3, and 70.2% complete the
+card, at 4.85 clips against 4.45. Day 2 of 7; the rule wants 300 a side or seven days.

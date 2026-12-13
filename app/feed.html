@@ -419,7 +419,7 @@ function visitParams() {
  * The dials an experiment may turn, with their defaults. /api/feed hands back the values for
  * this visitor's arms; anything it names that is not here is ignored. */
 const KNOB_DEFAULTS = { picker_position: 2, picker_reoffer_days: 7, reason_pills: 'explicit', sound_hint: false, capture_card: null,
-  offer_position: 2, expiry_position: 1, week_position: 4, ask_position: 7, lead_tagged: 0, lead_site: 1, fresh_lead: 1, chip_hold: 0, chip_copy: 'more', site_rank: 0, pickem_position: -1, mine_link: 0, mine_tap: 0, pick_chip_game: 0 };
+  offer_position: 2, expiry_position: 1, week_position: 4, ask_position: 7, lead_tagged: 0, lead_site: 1, fresh_lead: 1, idle_cap: 6, chip_hold: 0, chip_copy: 'more', site_rank: 0, pickem_position: -1, mine_link: 0, mine_tap: 0, pick_chip_game: 0 };
 /** One follow-up question per load, so a fan is never asked twice in one sitting. */
 let askedThisLoad = false;
 /** Fewer views than this in a week and there is no "your week" to show. Mirrors WEEK_MIN_VIEWS in src/rank.js. */
@@ -950,11 +950,32 @@ const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)'
 const ytListen = (f) => { try { f.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 1, channel: 'widget' }), '*'); } catch {} };
 const ytCmd = (f, func, args = []) => { try { f.contentWindow.postMessage(JSON.stringify({ event: 'command', func, args }), '*'); } catch {} };
 
+/* The clock may carry a fan only so far. 12 Dec 2026: a tab left open with the YouTube player
+ * blocked ran the story hold through all 420 served cards in two and a half hours, every one
+ * "completed", one fan counted as 420 views. idle_cap is how many cards the clock may advance in
+ * a row with no touch, key or wheel from the fan; at the cap the card waits for them, and the
+ * first touch starts the clock again. A video that plays to its end is the fan's own doing and
+ * does not count. 0 off. */
+let idleRuns = 0, idleStopped = null;
+const fanInput = () => { idleRuns = 0; if (idleStopped) { const s = idleStopped; idleStopped = null; armHold(s); } };
+for (const ev of ['pointerdown', 'touchstart', 'keydown', 'wheel']) addEventListener(ev, fanInput, { capture: true, passive: true });
+
 /** Move on from a card: the next one, or on the last card flush its completion. */
-function advanceFrom(slide) {
+function advanceFrom(slide, byClock = false) {
+  const i = Number(slide.dataset.index) || 0;
+  if (byClock) {
+    const cap = Number(knobs.idle_cap) || 0;
+    if (cap > 0 && idleRuns >= cap) {
+      if (idleStopped !== slide) {
+        idleStopped = slide;
+        if (cardOf(slide)) track('idle_stop', { ...cardParams(cardOf(slide), i), idle_n: idleRuns });
+      }
+      return;
+    }
+    idleRuns += 1;
+  }
   slide._done = true;
   const feed = $('#feed');
-  const i = Number(slide.dataset.index) || 0;
   if (slide.nextElementSibling) feed.scrollBy({ top: feed.clientHeight, behavior: 'smooth' });
   else if (cardOf(slide)) cardClosed(slide, cardOf(slide), i, true);
 }
@@ -968,7 +989,10 @@ function armHold(slide) {
     requestAnimationFrame(() => { fill.style.transition = `width ${hold}s linear`; fill.style.width = '100%'; });
   }
   clearTimeout(slide._t);
-  slide._t = setTimeout(() => advanceFrom(slide), hold * 1000);
+  // A hidden tab has no fan in front of it: the hold waits for the tab to come back.
+  if (document.visibilityState === 'hidden') { slide._holdWhenVisible = true; return; }
+  slide._holdWhenVisible = false;
+  slide._t = setTimeout(() => advanceFrom(slide, true), hold * 1000);
 }
 
 /* In-feed: the active YouTube card gets YouTube's player, muted until the fan asks for sound,
@@ -1986,6 +2010,8 @@ const io = new IntersectionObserver((es) => es.forEach((e) => {
     unmountYt(slide);
     if (fill) { fill.style.transition = 'none'; fill.style.width = '0%'; }
     if (slide._t) { clearTimeout(slide._t); slide._t = null; }
+    slide._holdWhenVisible = false;
+    if (idleStopped === slide) idleStopped = null;
     return;
   }
   const auto = slide.dataset.advance !== 'manual' && !reducedMotion();
@@ -2107,6 +2133,13 @@ try {
     if (document.visibilityState !== 'hidden') return;
     const slide = $('#feed').querySelector(`.slide[data-index="${activeIdx}"]`);
     if (slide && cardOf(slide)) cardClosed(slide, cardOf(slide), activeIdx, slide._done === true);
+    // The story clock stops with the tab; it starts again, from the top, when the tab is back.
+    if (slide?._t) { clearTimeout(slide._t); slide._t = null; slide._holdWhenVisible = true; }
+  });
+  addEventListener('visibilitychange', () => {
+    if (document.visibilityState !== 'visible') return;
+    const slide = $('#feed').querySelector(`.slide[data-index="${activeIdx}"]`);
+    if (slide?._holdWhenVisible) armHold(slide);
   });
   // Registered after the close handler above so the card_exit it emits is in this batch.
   addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') postOutbox(); });
