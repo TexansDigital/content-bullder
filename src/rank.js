@@ -409,8 +409,11 @@ export const KNOB_DEFAULTS = {
    *  on the four days the shared order opened on a Short, fans who met the Short at card 1 watched
    *  3.56 clips at 33% completion and fans the knob gave a site video watched 4.89 at 51%. 0 off.
    *  Since 11 Dec the value is a count: 2 moves the first two site videos to the front, so the
-   *  Short the lead displaced no longer sits at card 2 (the lead2 test). */
-  lead_site: 1,
+   *  Short the lead displaced no longer sits at card 2 (the lead2 test). Shipped as 2 on 18 Dec
+   *  2026 after lead2 (11 to 18 Dec): on the three days the shared order held a Short at card 2,
+   *  fans who met it there left at card 2 58.9% of the time and fans given a second site video
+   *  22.0%, at 4.95 clips a session against 4.82 with completion never below. */
+  lead_site: 2,
   /** 1 moves the cards the fan finished in the last day (the page keeps them in txfeed.done) out of
    *  the opening 24, so a return the same day opens on something new. 12 Dec 2026: a fan who had
    *  just saved "more fun" came back two minutes later to a personal order that opened on the Short

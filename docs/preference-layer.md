@@ -459,3 +459,24 @@ differed at card 2. Among the 47 fans an arm who reached card 2 and met the card
 control (a Short at 2) saw 63.8% leave at card 2 and 36.2% reach card 3, with the card completed
 by 27.7%; two (a site video at 2) saw 23.4% leave, 76.6% reach card 3, and 70.2% complete the
 card, at 4.85 clips against 4.45. Day 2 of 7; the rule wants 300 a side or seven days.
+
+## 18 Dec 2026: two site videos lead by default
+
+lead2 (11 to 18 Dec, arms control and two, the two arm with lead_site 2) shipped by its rule on
+the three days the shared order held a Short at card 2 (12, 13 and 17 Dec), read only on the
+sessions whose card 1 was the shared lead and whose card 2 was the card the knob chose:
+
+| | sessions | left at card 2 | reached card 3 | card 2 completed | clips | completion |
+|---|---|---|---|---|---|---|
+| control, a Short at 2 | 146 | 58.9% | 41.1% | 23.1% to 40.4% by day | 4.82 | 36.0% to 49.8% |
+| two, a site video at 2 | 186 | 22.0% | 78.0% | 70.2% to 72.5% by day | 4.95 | 48.5% to 52.6% |
+
+The rule asked for 15 points fewer card-2 exits with clips not below control; the gap was 37
+points on each of the three days and clips were level. On the four days between (11, 14, 15 and
+16 Dec) the shared order already opened on two or more site videos, both arms showed the same
+cards and the arm-level gaps were the noise floor; they were not read. lead_site is 2 in
+KNOB_DEFAULTS in src/rank.js and app/feed.html; 0 still turns it off, 1 is the 7 Dec default.
+
+The next test, started the same morning so one experiment is always running: chip_copy2, the
+9 Nov chip_copy run read again on a depth metric ("Next up: Tank Dell" against "More Tank Dell",
+clips per session among fans shown a chip, 7 days or 300 chip-shown sessions a side).
