@@ -414,6 +414,11 @@ export const KNOB_DEFAULTS = {
    *  fans who met it there left at card 2 58.9% of the time and fans given a second site video
    *  22.0%, at 4.95 clips a session against 4.82 with completion never below. */
   lead_site: 2,
+  /** How many days old a site video may be and still lead under lead_site; 0 no limit. The 14 Dec
+   *  2026 postgame press conference led the roster feed for six days while the site published no
+   *  new video, and its completion fell from 50.8% to 27.4%. With a limit, a day whose site videos
+   *  are all older keeps the shared order's own card 1 (the lead_age test, 19 Dec 2026). */
+  lead_max_age: 0,
   /** 1 moves the cards the fan finished in the last day (the page keeps them in txfeed.done) out of
    *  the opening 24, so a return the same day opens on something new. 12 Dec 2026: a fan who had
    *  just saved "more fun" came back two minutes later to a personal order that opened on the Short

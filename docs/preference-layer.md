@@ -480,3 +480,22 @@ KNOB_DEFAULTS in src/rank.js and app/feed.html; 0 still turns it off, 1 is the 7
 The next test, started the same morning so one experiment is always running: chip_copy2, the
 9 Nov chip_copy run read again on a depth metric ("Next up: Tank Dell" against "More Tank Dell",
 clips per session among fans shown a chip, 7 days or 300 chip-shown sessions a side).
+
+## 19 Dec 2026: may a stale site video still lead?
+
+The 14 Dec postgame press conference led the roster feed for six days (14 to 19 Dec) because the
+site published no new video all week, and its completion fell day by day: 50.8%, 47.2%, 51.1%,
+43.0%, 39.3%, 27.4%. On 18 Dec it was the top exit again (165 of 270 views) and the day ran 2.37
+clips a session at 30.7%. Every site video served on the morning of 19 Dec was more than five days
+old, so the question is not which site video leads but whether a stale one should lead at all.
+
+Knob lead_max_age (days; 0 no limit, the default) narrows lead_site to site videos published within
+the last N days; when none qualifies nothing moves and the shared order's own card 1 leads. The
+lead_age experiment (19 Dec, arms control and fresh, the fresh arm with lead_max_age 4, 50%) reads
+only on the days when the shared order holds no site video younger than four days: control keeps
+the stale site video at card 1, fresh opens on the shared order's own lead (a Short on 19 Dec).
+Rule: 7 days or 300 sessions per arm on the read days; ship if clips per session on the read days
+is not below control and the card-1 completion is 10 points higher; stop the fresh arm if its
+completion is 20% or more below control after 100 read-day sessions. The day a fresh site video
+arrives (a postgame day) both arms show the same cards and are not read. test/verify-lead-site.mjs
+carries four checks for it (AGE_BASE 4409, pinned to lead_site 2 and lead_max_age 4).

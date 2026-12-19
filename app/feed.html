@@ -419,7 +419,7 @@ function visitParams() {
  * The dials an experiment may turn, with their defaults. /api/feed hands back the values for
  * this visitor's arms; anything it names that is not here is ignored. */
 const KNOB_DEFAULTS = { picker_position: 2, picker_reoffer_days: 7, reason_pills: 'explicit', sound_hint: false, capture_card: null,
-  offer_position: 2, expiry_position: 1, week_position: 4, ask_position: 7, lead_tagged: 0, lead_site: 2, fresh_lead: 1, idle_cap: 6, chip_hold: 0, chip_copy: 'more', site_rank: 0, pickem_position: -1, mine_link: 0, mine_tap: 0, pick_chip_game: 0 };
+  offer_position: 2, expiry_position: 1, week_position: 4, ask_position: 7, lead_tagged: 0, lead_site: 2, lead_max_age: 0, fresh_lead: 1, idle_cap: 6, chip_hold: 0, chip_copy: 'more', site_rank: 0, pickem_position: -1, mine_link: 0, mine_tap: 0, pick_chip_game: 0 };
 /** One follow-up question per load, so a fan is never asked twice in one sitting. */
 let askedThisLoad = false;
 /** Fewer views than this in a week and there is no "your week" to show. Mirrors WEEK_MIN_VIEWS in src/rank.js. */
@@ -1239,12 +1239,19 @@ function leadTagged(rows) {
  * the lead2 test (11 Dec): with one site video at card 1 the Short it displaced sat at card 2
  * and 79% of fans left on it (10 Dec: 101 exits of 128 views at 18% completion), while a site
  * video at card 2 completed 60%. */
+/* lead_max_age N (days; 0 no limit) lets only a site video published within the last N days lead.
+ * The 14 Dec postgame press conference led for six days and its completion fell from 50.8% to
+ * 27.4% while the site published no new video; with the knob on, a day whose site videos are
+ * all older than N days keeps the shared order's own card 1 (the lead_age test, 19 Dec 2026). */
 function leadSite(rows) {
   const n = Math.max(0, Math.floor(Number(knobs.lead_site) || 0));
   if (!n) return rows;
+  const maxAge = Number(knobs.lead_max_age) || 0;
+  const now = Date.now();
+  const fresh = (r) => { if (!(maxAge > 0)) return true; const t = Date.parse(r.publishedAt || ''); return Number.isFinite(t) && now - t <= maxAge * 86400e3; };
   const out = [...rows]; const lead = [];
   for (let k = 0; k < n; k++) {
-    const i = out.findIndex((r, j) => j < 24 && r.source === 'pocket' && (r.format || 'video') === 'video');
+    const i = out.findIndex((r, j) => j < 24 && r.source === 'pocket' && (r.format || 'video') === 'video' && fresh(r));
     if (i < 0) break;
     lead.push(...out.splice(i, 1));
   }
