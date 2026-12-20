@@ -499,3 +499,22 @@ is not below control and the card-1 completion is 10 points higher; stop the fre
 completion is 20% or more below control after 100 read-day sessions. The day a fresh site video
 arrives (a postgame day) both arms show the same cards and are not read. test/verify-lead-site.mjs
 carries four checks for it (AGE_BASE 4409, pinned to lead_site 2 and lead_max_age 4).
+
+## 20 Dec 2026: a stale site video still beats a fresh Short
+
+lead_age (19 to 20 Dec, arms control and fresh, the fresh arm with lead_max_age 4) stopped by its
+rule on its first read day. On 19 Dec every served site video was more than six days old, so the
+control arm opened on the 14 Dec postgame press conference and the fresh arm on the shared order's
+own card 1, the Short "Houston gave him chills". Roster sessions from 11:54 UTC:
+
+| | sessions | card 1 | clips | completion | card 1 completed | reached card 2 | reached card 3 |
+|---|---|---|---|---|---|---|---|
+| control | 115 | site video, 6 days old | 2.90 | 43.2% | 44.3% | 60.0% | 43.5% |
+| fresh | 101 | the Short | 2.26 | 19.7% | 22.8% | 40.6% | 24.8% |
+
+The stop clause (completion 20% or more below control after 100 read-day sessions) was met at
+54% below. The finding, now three times over (22 Nov, the lead_site read days, 19 Dec): a club
+video at card 1 holds fans that a Short does not, even when the club video is a week old. The
+lead's decay over a week is real (the press conference's card completion ran 50.8% to 27.4% from
+14 to 18 Dec) but the remedy is a fresher site video, not a different card type. lead_max_age
+stays 0 and the knob stays in the code for a day when a fresh site video exists to compare.
