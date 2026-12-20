@@ -34,6 +34,8 @@ bucket_name = "texans-feed-media"
 crons = ["45 */2 * * *"]
 
 [vars]
+# Pause switch (Dec 20, 2026): "1" takes feed.htow.nz offline and stops the cron. "0" resumes.
+FEED_PAUSED = "1"
 SUPABASE_URL = "https://xisvulbabqsyxnlyuwcz.supabase.co"
 # Publishable key: built to ship in client code, limited by RLS to the catalogue tables.
 SUPABASE_KEY = "sb_publishable_9Tipf7u3W0i5I_GeJEkCgw_bdu8ZbGe"

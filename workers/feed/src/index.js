@@ -17,9 +17,30 @@ import fontBlack from '../../../app/assets/fonts/HelveticaNeueLTStd-BlkEx.otf';
 import fontMedium from '../../../app/assets/fonts/HelveticaNeueLTStd-MdEx.otf';
 import { createApp } from './app.js';
 
-export default createApp({ feedHtml, enterHtml, uploadHtml, tagsHtml, mineHtml, assets: {
+const app = createApp({ feedHtml, enterHtml, uploadHtml, tagsHtml, mineHtml, assets: {
   'steel-916.jpg': { body: plate, type: 'image/jpeg' },
   'texans-star.png': { body: star, type: 'image/png' },
   'fonts/HelveticaNeueLTStd-BlkEx.otf': { body: fontBlack, type: 'font/otf' },
   'fonts/HelveticaNeueLTStd-MdEx.otf': { body: fontMedium, type: 'font/otf' },
 } });
+
+// Pause switch. FEED_PAUSED = "1" in wrangler.toml takes the whole Worker offline: every
+// request gets a blank 503 that frames nothing and loads no scripts (so no GA4), and the
+// model-tagging cron does nothing. Set it back to "0" (or delete it) and push to resume.
+const PAUSED_PAGE = '<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><title>Paused</title>';
+const paused = (env) => String(env?.FEED_PAUSED || '') === '1';
+
+export default {
+  async fetch(request, env, ctx) {
+    if (paused(env)) {
+      return new Response(PAUSED_PAGE, { status: 503, headers: {
+        'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'retry-after': '86400',
+      } });
+    }
+    return app.fetch(request, env, ctx);
+  },
+  async scheduled(event, env, ctx) {
+    if (paused(env)) return;
+    return app.scheduled(event, env, ctx);
+  },
+};
